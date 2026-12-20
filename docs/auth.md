@@ -54,3 +54,21 @@ Create and fund a wallet with USDC on Base/Solana or USDT0 on X Layer. API keys,
 ## MPP via tempo
 
 Install the separate tempo CLI and use `tempo request`. Browser login does not configure a wallet, sign MPP credentials or purchase credits. See [MPP / Tempo](../README.md#mpp--tempo).
+
+### Optional shared x402 authorization budget (draft)
+
+For cooperating local CLI processes, install the optional peer `twzrd-x402-gate@0.31.0`
+alongside the CLI. Provision one empty mode 0600 file once inside a private, owner-only
+directory on a local POSIX filesystem. Never truncate an existing ledger. Give all
+workers the same canonical absolute `NANSEN_X402_LEDGER` path and the same
+`NANSEN_X402_24H_MAX_AMOUNT` (e.g. `0.05`, USD with up to six fractional digits).
+Leave both unset for standard behavior. Partial configuration, missing peer or ledger,
+and unreadable state refuse auto-signing. The local ledger performs no intel requests.
+
+Per-payment and session checks still apply first. Each admitted signing attempt counts
+for 24 hours, even on a signer exception, rejection or crash. Session releases do not
+restore that shared allowance. The ledger records attempt ID, amount, time, host and
+process metadata. A commit here records local authorization, never proof of settlement.
+Keep it private. The file grows with usage. This assumes a trusted clock, directory,
+configuration and cooperating workers. It cannot constrain manual signatures, MPP,
+another host, or anyone who can change the file or environment.
