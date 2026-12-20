@@ -336,8 +336,8 @@ export function chargeSessionSpend(decision) {
 }
 
 /**
- * Charge the session cap for an approved payment, then run `sign`. The signer
- * starts in the same tick as the charge, so concurrent requests in one process
+ * Charge the session cap for an approved payment, then run `sign`. The session
+ * charge precedes any async shared-budget check, so concurrent requests
  * can't both pass the check. Call it after every async check that could still
  * skip the option.
  *
@@ -350,6 +350,15 @@ export async function signWithSessionCharge(decision, sign) {
   const charge = chargeSessionSpend(decision);
   if (!charge.ok) return charge;
   try {
+    if (process.env.NANSEN_X402_LEDGER !== undefined || process.env.NANSEN_X402_24H_MAX_AMOUNT !== undefined) {
+      const { authorizeSharedAttempt } = await import('./x402-shared-budget.js');
+      const attempt = await authorizeSharedAttempt(decision);
+      if (!attempt.ok) {
+        charge.release();
+        return attempt;
+      }
+      return { ok: true, value: await sign(), release: charge.release, authorizationId: attempt.id };
+    }
     return { ok: true, value: await sign(), release: charge.release };
   } catch (err) {
     charge.release();

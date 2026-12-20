@@ -91,5 +91,13 @@
   "optionalDependencies": {
     "@napi-rs/keyring": "2.1.0",
     "fs-native-extensions": "1.5.1"
+  },
+  "peerDependencies": {
+    "twzrd-x402-gate": "0.31.0"
+  },
+  "peerDependenciesMeta": {
+    "twzrd-x402-gate": {
+      "optional": true
+    }
   }
 }
